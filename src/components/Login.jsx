@@ -61,14 +61,28 @@ const Login = () => {
 
       navigate(isLoginForm ? "/" : "/profile", { replace: true });
     } catch (err) {
-      const data = err.response?.data;
+      const status = err.response?.status;
 
-      setError(
-        typeof data === "string"
-          ? data
-          : data?.message ||
-              "Unable to complete your request. Please try again.",
-      );
+      switch (status) {
+        case 400:
+          setError("Please check your input.");
+          break;
+
+        case 401:
+          setError("Incorrect email or password.");
+          break;
+
+        case 429:
+          setError("Too many login attempts. Please try again later.");
+          break;
+
+        default:
+          setError(
+            err.response
+              ? "Something went wrong. Please try again later."
+              : "Unable to connect. Please check your internet connection.",
+          );
+      }
     } finally {
       setLoading(false);
     }
